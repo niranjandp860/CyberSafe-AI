@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+models/*.joblib
+backend/data/*.csv

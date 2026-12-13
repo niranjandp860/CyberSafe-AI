@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101827">
+    <title>CyberSafe AI | Scam Detection Platform</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .unified-checker {
+            max-width: 900px;
+            margin: 35px auto;
+            padding: 28px;
+            border-radius: 20px;
+            background: var(--card-bg, #fff);
+            box-shadow: 0 8px 30px rgba(0,0,0,.09);
+        }
+
+        .unified-heading {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .unified-heading .eyebrow {
+            color: #2563eb;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .unified-tabs {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .unified-tabs button {
+            padding: 14px 8px;
+            border: 1px solid #d5dce8;
+            border-radius: 12px;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .unified-tabs button.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .unified-checker textarea,
+        .unified-checker input[type="file"] {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 12px 0;
+        }
+
+        .unified-checker textarea {
+            min-height: 145px;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font: inherit;
+        }
+
+        .unified-checker .ai-primary {
+            width: 100%;
+            padding: 15px;
+            border: 0;
+            border-radius: 12px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .unified-checker button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .unified-checker .ai-status {
+            margin: 16px 0;
+            padding: 12px;
+            border-radius: 10px;
+            background: #eef2ff;
+            color: #1e40af;
+        }
+
+        .unified-checker .ai-status.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .unified-checker .ai-note {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .unified-checker .ai-result {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid #dbe3ef;
+            border-radius: 14px;
+        }
+
+        .unified-checker .ai-stats {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .unified-checker .ai-stats div {
+            padding: 16px 8px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            text-align: center;
+        }
+
+        .unified-checker .ai-stats strong,
+        .unified-checker .ai-stats span {
+            display: block;
+        }
+
+        .unified-checker .ai-stats strong {
+            font-size: 24px;
+        }
+
+        .unified-checker .score-bar {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .unified-checker .score-fill {
+            height: 100%;
+            width: 0;
+            transition: width .4s;
+        }
+
+        .unified-checker .fill-red { background: #dc2626; }
+        .unified-checker .fill-orange { background: #f59e0b; }
+        .unified-checker .fill-green { background: #16a34a; }
+        .unified-checker .hidden { display: none !important; }
+
+        #imagePreview img {
+            max-width: 100%;
+            max-height: 220px;
+            display: block;
+            margin: 12px auto;
+            border-radius: 12px;
+        }
+
+        @media(max-width:600px) {
+            .unified-checker {
+                margin: 18px 10px;
+                padding: 17px;
+            }
+
+            .unified-tabs {
+                gap: 5px;
+            }
+
+            .unified-tabs button {
+                font-size: 12px;
+                padding: 12px 3px;
+            }
+
+            .unified-checker .ai-stats {
+                grid-template-columns: 1fr;
+            }
+        }  
+
+
+.scan-history {
+    margin-top: 14px;
+    border: 1px solid #dbe3ef;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--card-bg, #fff);
+}
+
+.history-toggle {
+    width: 100%;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 0;
+    background: #f1f5f9;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.history-toggle span:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.history-toggle small {
+    color: #64748b;
+}
+
+.history-content {
+    padding: 14px;
+}
+
+.history-record {
+    padding: 13px;
+    margin-bottom: 10px;
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.history-record h4 {
+    margin: 0 0 8px;
+}
+
+.history-record p {
+    margin: 5px 0;
+    font-size: 13px;
+}
+
+.history-record details {
+    margin-top: 10px;
+}
+
+.history-record summary {
+    cursor: pointer;
+    color: #2563eb;
+    font-weight: 600;
+}
+
+.history-record pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: inherit;
+    font-size: 13px;
+}
+
+.history-risk-high { color: #dc2626; }
+.history-risk-medium { color: #b45309; }
+.history-risk-low { color: #15803d; }
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🛡️ CyberSafe</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#checker">Check Now</a>
+        <a href="#scammed">Got Scammed?</a>
+        <a href="#safety">Safety Tips</a>
+    </nav>
+
+    <div class="header-tools">
+        <button type="button" id="easyBtn" onclick="toggleEasyMode()" aria-pressed="false">🔠 Easy Mode</button>
+        <button type="button" id="darkBtn" onclick="toggleDarkMode()" aria-pressed="false">🌙 Dark</button>
+    </div>
+</header>
+
+<!-- HERO -->
+<section id="home" class="hero">
+    <div class="hero-content">
+        <h1>Check Before<br><span>You Click</span></h1>
+        <p>Protect yourself from suspicious messages, fake websites and dangerous QR codes.</p>
+        <a href="#checker" class="main-button">Start Security Check</a>
+    </div>
+</section>
+
+<!-- ONE UNIFIED CHECKER -->
+<section id="checker" class="checker-section">
+
+    <div class="unified-checker">
+
+        <div class="unified-heading">
+            <p class="eyebrow">CYBERSAFE AI 2.0</p>
+            <h2>🛡️ Unified Scam Detection</h2>
+            <p>One platform to check suspicious messages, website links and QR codes.</p>
+        </div>
+
+        <!-- THREE TABS -->
+        <div class="unified-tabs">
+            <button type="button" class="ai-tab active" data-ai-tab="message">💬 Message</button>
+            <button type="button" class="ai-tab" data-ai-tab="url">🌐 Website URL</button>
+            <button type="button" class="ai-tab" data-ai-tab="qr">▦ QR Code</button>
+        </div>
+
+        <!-- MESSAGE PANEL -->
+        <div id="ai-message-panel" class="ai-panel">
+            <p><strong>Message analysis</strong></p>
+            <p class="ai-note">Check suspicious SMS messages, WhatsApp messages, emails and other text.</p>
+        </div>
+
+        <!-- URL PANEL -->
+        <div id="ai-url-panel" class="ai-panel" hidden>
+            <p><strong>Website link analysis</strong></p>
+            <p class="ai-note">Paste a website address. CyberSafe checks its URL structure without visiting it.</p>
+        </div>
+
+        <!-- QR PANEL -->
+        <div id="ai-qr-panel" class="ai-panel" hidden>
+            <p><strong>QR code analysis</strong></p>
+            <p class="ai-note">Upload a QR-code image to decode and analyze its contents.</p>
+
+            <label for="evidenceInput">Upload QR Code or Screenshot</label>
+<input
+    id="evidenceInput"
+    type="file"
+    accept="image/png,image/jpeg,image/webp"
+>
+
+            <div id="imagePreview" class="hidden"></div>
+        </div>
+
+<!-- MESSAGE ANALYSIS LANGUAGE -->
+<div class="language-selector">
+    <label for="messageLanguage">
+        <strong>🌐 Select Analysis Language</strong>
+    </label>
+
+    <select id="messageLanguage">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+    </select>
+</div>
+
+        <!-- SHARED INPUT -->
+        <label for="messageInput">
+            <strong id="unifiedInputLabel">Enter suspicious message or website URL</strong>
+        </label>
+
+        <textarea
+            id="messageInput"
+            placeholder="Paste your suspicious message or website URL here..."
+        ></textarea>
+
+        <!-- SHARED ANALYZE BUTTON -->
+        <button type="button" id="unifiedAnalyzeBtn" class="ai-primary">
+            🔍 Analyze for Scam Risk
+        </button>
+
+        <!-- BACKEND STATUS -->
+        <div id="aiStatus" class="ai-status" role="status" aria-live="polite">
+            Checking backend connection...
+        </div>
+
+        <!-- SHARED RESULT -->
+        <div id="result" class="ai-result hidden" aria-live="polite">
+
+            <h2 id="riskLevel">Analysis Result</h2>
+
+            <div class="score">
+                Risk Score:
+                <strong><span id="riskScore">0</span>/100</strong>
+            </div>
+
+            <div class="score-bar">
+                <div id="scoreFill" class="score-fill"></div>
+            </div>
+
+            <h3>Why does it look suspicious?</h3>
+            <ul id="reasons"></ul>
+
+            <div class="advice">
+                <h3>🛡️ Safety Recommendations</h3>
+                <p id="safetyAdvice">Always verify suspicious messages through official sources.</p>
+            </div>
+
+            <p id="analysisMethod" class="ai-note"></p>
+            <div id="aiExtraResult"></div>
+
+            <p class="ai-note">
+                This score is an estimate based on warning signs. It cannot prove that content is safe or fraudulent.
+            </p>
+
+            <button type="button" onclick="showLetterGenerator()">
+                📝 Generate Verification Letter
+            </button>
+
+        </div>
+
+        <!-- STATISTICS -->
+        <div class="ai-stats">
+            <div>
+                <strong id="statScans">—</strong>
+                <span>Total Analyses</span>
+            </div>
+
+            <div>
+                <strong id="statHigh">—</strong>
+                <span>High-Risk Findings</span>
+            </div>
+
+            <div>
+                <strong id="statAvg">—</strong>
+                <span>Average Risk</span>
+            </div>
+        </div>
+
+        <p class="ai-note">
+            Never enter OTPs, passwords, PINs or banking credentials into suspicious websites.
+        </p>
+
+    </div>
+
+
+    <!-- COLLAPSIBLE SCAN HISTORY -->
+<div class="scan-history">
+    <button
+        type="button"
+        id="historyToggle"
+        class="history-toggle"
+        aria-expanded="false"
+        aria-controls="historyContent"
+    >
+        <span>
+            🕘 <strong>Scan History</strong>
+            <small>View your previously analysed items</small>
+        </span>
+        <span id="historyArrow">⌄</span>
+    </button>
+
+    <div id="historyContent" class="history-content" hidden>
+        <p id="historyStatus" class="ai-note">
+            Click Scan History to load your saved records.
+        </p>
+        <div id="historyList"></div>
+    </div>
+</div>
+
+    <!-- SMART LETTER GENERATOR -->
+    <div id="letterGenerator" class="letter-generator hidden">
+
+        <h2>📝 Smart Letter Generator</h2>
+
+        <p class="section-description">
+            Prepare a letter asking an organization to verify a suspicious message.
+        </p>
+
+        <label for="organizationSelect">Choose organization</label>
+
+        <select id="organizationSelect" onchange="fillToAddress()">
+            <option value="custom">Type my own organization</option>
+            <option value="sbi">State Bank of India (SBI)</option>
+            <option value="otherBank">Other Bank</option>
+            <option value="telecom">Telecom Provider</option>
+            <option value="cybercrime">Cybercrime Authority</option>
+        </select>
+
+        <div class="address-columns">
+
+            <div class="address-column">
+                <h3>📤 FROM ADDRESS (You)</h3>
+
+                <label for="fromName">Your name</label>
+                <input id="fromName" type="text" placeholder="Your name">
+
+                <label for="fromAddress">Your address</label>
+                <textarea id="fromAddress" class="address-box" placeholder="Your address"></textarea>
+
+                <label for="fromContact">Your phone / email</label>
+                <input id="fromContact" type="text" placeholder="Your phone or email">
+            </div>
+
+            <div class="address-column">
+                <h3>📥 TO ADDRESS (Organization)</h3>
+
+                <label for="toName">Organization name</label>
+                <input id="toName" type="text" placeholder="Organization name">
+
+                <label for="toAddress">Organization address</label>
+                <textarea id="toAddress" class="address-box" placeholder="Organization address"></textarea>
+
+                <label for="toEmail">Official email address</label>
+                <input id="toEmail" type="email" placeholder="Official email address">
+
+                <div id="emailCheck" class="email-check hidden"></div>
+                <p id="emailHint" class="email-hint"></p>
+            </div>
+
+        </div>
+
+        <div id="googleCard" class="google-card">
+            <h3>🔎 Search official contact details</h3>
+
+            <div class="gs-row">
+                <input id="gsQuery" type="text" placeholder="Search official email address">
+                <button type="button" onclick="googleSearch()">Search Google ↗</button>
+            </div>
+        </div>
+
+        <label for="referenceDetails">Optional reference details</label>
+        <input id="referenceDetails" type="text" placeholder="Date message received">
+
+        <button type="button" onclick="generateLetter()">Generate Letter</button>
+
+        <label for="generatedLetter">Generated Letter</label>
+        <textarea id="generatedLetter" class="letter-output" placeholder="Your letter will appear here..."></textarea>
+
+        <div class="translate-bar">
+            <label for="translateLanguage">Translate letter</label>
+
+            <select id="translateLanguage">
+                <option value="en">English</option>
+                <option value="kn">Kannada</option>
+                <option value="hi">Hindi</option>
+            </select>
+
+            <button type="button" onclick="translateLetter()">Translate Letter</button>
+        </div>
+
+        <div class="letter-actions">
+            <button type="button" onclick="copyLetter()">Copy Letter</button>
+            <button type="button" onclick="window.print()">Print Letter</button>
+        </div>
+
+        <div class="email-box">
+            <h3>📧 Send by Email</h3>
+            <p>This opens your email app with the letter ready. Nothing is sent until you press Send.</p>
+            <button type="button" onclick="sendLetterByEmail()">Open in Email App</button>
+        </div>
+
+        <p id="letterStatus" aria-live="polite"></p>
+
+        <p class="risk-disclaimer">
+            This tool creates a draft only. Verify contact details through the organization's official website.
+        </p>
+
+    </div>
+</section>
+
+<!-- EMERGENCY HELP -->
+<section id="scammed" class="scam-section">
+
+    <h2>🚨 Already Scammed? Do This Now</h2>
+    <p class="section-description">Act quickly and report the incident.</p>
+
+    <div class="emergency">
+        <a href="tel:1930" class="main-button emergency-button">📞 Call 1930</a>
+
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" class="main-button">
+            🌐 Report Cybercrime
+        </a>
+    </div>
+
+    <ol class="scam-steps">
+        <li><strong>Call 1930 immediately.</strong> Report suspected financial cyber fraud.</li>
+        <li><strong>Contact your bank or UPI provider.</strong> Report the transaction and request assistance.</li>
+        <li><strong>File a complaint.</strong> Visit cybercrime.gov.in.</li>
+        <li><strong>Save evidence.</strong> Keep screenshots, messages and payment records.</li>
+        <li><strong>Secure your accounts.</strong> Change compromised passwords and PINs.</li>
+        <li><strong>Avoid recovery scams.</strong> Never pay strangers promising guaranteed recovery.</li>
+    </ol>
+
+</section>
+
+<!-- SAFETY TIPS -->
+<section id="safety" class="safety-section">
+
+    <h2>🛡️ Stay Safe Online</h2>
+
+    <div class="tips">
+
+        <div class="tip">
+            <h3>🔑 Never Share OTP</h3>
+            <p>Never share OTPs, passwords or PINs with unknown people.</p>
+        </div>
+
+        <div class="tip">
+            <h3>🔗 Check Links</h3>
+            <p>Be careful with unexpected or suspicious links.</p>
+        </div>
+
+        <div class="tip">
+            <h3>📱 Avoid Unknown Apps</h3>
+            <p>Avoid installing applications from untrusted sources.</p>
+        </div>
+
+        <div class="tip">
+            <h3>💳 Verify Payments</h3>
+            <p>Never scan a QR code to receive money. Verify payment requests before approving.</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+
+    <div class="share-row">
+        <button type="button" onclick="shareWebsite()">📤 Share this website</button>
+        <button type="button" onclick="shareOnWhatsApp()">💬 Share on WhatsApp</button>
+    </div>
+
+    <p id="shareStatus" aria-live="polite"></p>
+    <p>© 2026 CyberSafe | Community Project</p>
+    <p>Cyber awareness tool — not a replacement for professional security software.</p>
+
+</footer>
+
+<script src="script.js"></script>
+<script src="ai.js"></script>
+
+</body>
+</html>
