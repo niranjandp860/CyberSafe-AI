@@ -4,9 +4,8 @@
 
   // Backend API
   const API = (
-    window.CYBERSAFE_API_URL || "http://127.0.0.1:8001"
-  ).replace(/\/$/, "");
-
+  window.CYBERSAFE_API_URL || "https://cybersafe-ai-x63k.onrender.com"
+).replace(/\/$/, "");
   const $ = id => document.getElementById(id);
 
   let activeMode = "message";
