@@ -4,7 +4,7 @@
 
   // Backend API
   const API = (
-  window.CYBERSAFE_API_URL || "https://cybersafe-ai-x63k.onrender.com"
+ window.CYBERSAFE_API_URL || "https://cybersafe-ai-2.onrender.com"
 ).replace(/\/$/, "");
   const $ = id => document.getElementById(id);
 
